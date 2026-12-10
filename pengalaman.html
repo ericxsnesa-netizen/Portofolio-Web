@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengalaman Kerja & Pendidikan | Eric Aprieel Wedric</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+    .glass-card {
+      background: #131c31;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .skeleton-pulse {
+      animation: pulseSoft 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- NAVBAR ATAS (Sama & Konsisten dengan index.html) -->
+  <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-sky-400 text-slate-950 font-black text-xs flex items-center justify-center shadow-lg shadow-sky-400/20 group-hover:scale-105 transition">
+          EW
+        </div>
+        <div class="leading-tight">
+          <p class="font-extrabold text-sm text-white">Eric Aprieel Wedric</p>
+          <p class="text-[11px] text-slate-400">Rekam Jejak & Kualifikasi</p>
+        </div>
+      </a>
+
+      <!-- Menu Navigasi: Proyek & Pengalaman Berdampingan -->
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <a href="index.html" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800/70 transition hidden sm:inline-block">
+          Beranda
+        </a>
+        <a href="index.html#proyek" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800/70 transition">
+          Proyek
+        </a>
+        <a href="pengalaman.html" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-400 text-slate-950 shadow-sm">
+          Pengalaman
+        </a>
+        <a href="index.html#sertifikat" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800/70 transition hidden md:inline-block">
+          Sertifikat
+        </a>
+        <a href="index.html#kontak" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">
+          Kontak
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO & STATISTIK RINGKAS -->
+  <section class="relative overflow-hidden border-b border-slate-800/80 bg-gradient-to-b from-slate-900 to-[#0b1120]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-400 hover:text-sky-300 transition">
+            <span>←</span>
+            <span>Kembali ke Halaman Utama</span>
+          </a>
+          <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+            Pengalaman Kerja & Riwayat Pendidikan
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Rekam jejak profesional di bidang pengembangan sistem digital, operasional jaringan & NOC, produksi multimedia/pilot drone, serta latar belakang akademik Teknik Informatika Multimedia.
+          </p>
+        </div>
+
+        <!-- Kartu Statistik Dinamis -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+          <div class="glass-card rounded-2xl px-4 py-3 text-center">
+            <p id="stat-kerja" class="text-xl sm:text-2xl font-extrabold text-sky-400">-</p>
+            <p class="text-[11px] font-semibold text-slate-400 mt-0.5">Pengalaman Kerja</p>
+          </div>
+          <div class="glass-card rounded-2xl px-4 py-3 text-center">
+            <p id="stat-edu" class="text-xl sm:text-2xl font-extrabold text-emerald-400">-</p>
+            <p class="text-[11px] font-semibold text-slate-400 mt-0.5">Pendidikan</p>
+          </div>
+          <div class="glass-card rounded-2xl px-4 py-3 text-center">
+            <p class="text-xl sm:text-2xl font-extrabold text-amber-400">3.77</p>
+            <p class="text-[11px] font-semibold text-slate-400 mt-0.5">IPK Sarjana</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Filter Cepat (Semua / Kerja / Pendidikan) -->
+      <div class="mt-8 flex flex-wrap items-center gap-2">
+        <button onclick="filterSection('all')" id="filter-all"
+                class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs transition">
+          Tampilkan Semua
+        </button>
+        <button onclick="filterSection('kerja')" id="filter-kerja"
+                class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white font-bold text-xs transition">
+          💼 Pengalaman Kerja (<span id="badge-kerja">0</span>)
+        </button>
+        <button onclick="filterSection('pendidikan')" id="filter-pendidikan"
+                class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white font-bold text-xs transition">
+          🎓 Riwayat Pendidikan (<span id="badge-edu">0</span>)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- KONTEN UTAMA OPSI B: KARTU TERPISAH (PENGALAMAN KERJA + RIWAYAT PENDIDIKAN) -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+
+    <!-- ===============================================================
+         BLOK 1: PENGALAMAN KERJA (GRID 2 KOLOM DI LAPTOP, 1 DI HP)
+    ================================================================ -->
+    <section id="section-kerja" class="space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-400/15 border border-sky-400/30 text-sky-400 flex items-center justify-center text-lg">
+            💼
+          </div>
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-400">Karier & Profesional</p>
+            <h2 class="text-xl font-extrabold text-white">Pengalaman Kerja</h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Container Kartu Pengalaman Kerja -->
+      <div id="work-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Skeleton Loading -->
+        <div class="glass-card rounded-2xl p-6 space-y-3 skeleton-pulse">
+          <div class="h-4 w-28 bg-slate-700 rounded"></div>
+          <div class="h-5 w-3/4 bg-slate-700 rounded"></div>
+          <div class="h-4 w-1/2 bg-slate-800 rounded"></div>
+          <div class="h-16 w-full bg-slate-800/70 rounded-xl"></div>
+        </div>
+        <div class="glass-card rounded-2xl p-6 space-y-3 skeleton-pulse">
+          <div class="h-4 w-28 bg-slate-700 rounded"></div>
+          <div class="h-5 w-3/4 bg-slate-700 rounded"></div>
+          <div class="h-4 w-1/2 bg-slate-800 rounded"></div>
+          <div class="h-16 w-full bg-slate-800/70 rounded-xl"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         BLOK 2: RIWAYAT PENDIDIKAN & TUGAS AKHIR
+    ================================================================ -->
+    <section id="section-pendidikan" class="space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-400/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center text-lg">
+            🎓
+          </div>
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Latar Belakang Akademik</p>
+            <h2 class="text-xl font-extrabold text-white">Riwayat Pendidikan</h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Container Kartu Riwayat Pendidikan -->
+      <div id="edu-cards-list" class="grid grid-cols-1 gap-5">
+        <div class="glass-card rounded-2xl p-6 space-y-3 skeleton-pulse">
+          <div class="h-4 w-32 bg-slate-700 rounded"></div>
+          <div class="h-6 w-2/3 bg-slate-700 rounded"></div>
+          <div class="h-16 w-full bg-slate-800/70 rounded-xl"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANNER AJAKAN LIHAT PROYEK / HUBUNGI -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 bg-gradient-to-r from-slate-900 via-[#131c31] to-sky-950/40">
+      <div class="space-y-1">
+        <h3 class="text-lg font-extrabold text-white">Ingin Melihat Bukti Karya & Sistem yang Dibangun?</h3>
+        <p class="text-xs sm:text-sm text-slate-400">
+          Jelajahi studi kasus proyek web, aplikasi, infrastruktur jaringan, hingga karya multimedia & drone.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a href="index.html#proyek" class="px-5 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs transition">
+          Lihat Daftar Proyek →
+        </a>
+        <a href="index.html#kontak" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-700 transition">
+          Hubungi Saya
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    © <span id="year-now"></span> Eric Aprieel Wedric • Rekam Jejak Profesional & Pendidikan
+  </footer>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjUb819o-j01WvOQXyQTMJsyJyczYX_FexZPJogEQKousssqqv2PX5GI-y7Y9ijqAg/exec";
+    document.getElementById("year-now").textContent = new Date().getFullYear();
+
+    async function loadExperiencePage() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+
+        if (data.status === "success") {
+          const allExp = data.pengalaman || [];
+          const kerjaList = allExp.filter(item => String(item.tipe).toLowerCase() !== "pendidikan");
+          const eduList = allExp.filter(item => String(item.tipe).toLowerCase() === "pendidikan");
+
+          document.getElementById("stat-kerja").textContent = kerjaList.length;
+          document.getElementById("stat-edu").textContent = eduList.length;
+          document.getElementById("badge-kerja").textContent = kerjaList.length;
+          document.getElementById("badge-edu").textContent = eduList.length;
+
+          renderWorkCards(kerjaList);
+          renderEduCards(eduList);
+        }
+      } catch (err) {
+        document.getElementById("work-cards-grid").innerHTML = `
+          <div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-rose-400">
+            Gagal memuat data dari Google Sheets: ${err.message}
+          </div>`;
+      }
+    }
+
+    function formatDescriptionPoints(text) {
+      if (!text) return "";
+      // Pecah per kalimat atau koma utama agar tampil rapi sebagai poin-poin
+      const rawPoints = text.includes("\n")
+        ? text.split("\n")
+        : text.split(/\.\s+(?=[A-Z])/);
+
+      const cleanPoints = rawPoints.map(p => p.trim().replace(/\.$/, "")).filter(Boolean);
+
+      if (cleanPoints.length <= 1) {
+        return `<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${text}</p>`;
+      }
+
+      return `
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-300">
+          ${cleanPoints.map(pt => `
+            <li class="flex items-start gap-2.5 leading-relaxed">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400 mt-2 shrink-0"></span>
+              <span>${pt}.</span>
+            </li>
+          `).join("")}
+        </ul>
+      `;
+    }
+
+    function renderWorkCards(list) {
+      const grid = document.getElementById("work-cards-grid");
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada data pengalaman kerja.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((item, idx) => `
+        <article class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition duration-200 hover:-translate-y-0.5">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1 rounded-full bg-sky-400/15 text-sky-300 border border-sky-400/20">
+                🗓️ ${item.periode}
+              </span>
+              <span class="text-[11px] font-bold text-slate-500 font-mono">#0${idx + 1}</span>
+            </div>
+
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">
+                ${item.posisi}
+              </h3>
+              <p class="text-xs sm:text-sm font-bold text-sky-400 mt-0.5">
+                ${item.instansi}
+              </p>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800/80">
+              ${formatDescriptionPoints(item.deskripsi)}
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderEduCards(list) {
+      const container = document.getElementById("edu-cards-list");
+      if (list.length === 0) {
+        container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada data riwayat pendidikan.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => `
+        <article class="glass-card rounded-2xl p-6 sm:p-7 border-l-4 border-l-emerald-400">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div class="space-y-2 max-w-3xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/20">
+                  🎓 ${item.periode}
+                </span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300">
+                  Pendidikan Tinggi
+                </span>
+              </div>
+
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">
+                ${item.posisi}
+              </h3>
+              <p class="text-sm font-bold text-emerald-400">
+                ${item.instansi}
+              </p>
+
+              <div class="pt-3 text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-950/50 p-4 rounded-xl border border-slate-800/80">
+                ${item.deskripsi}
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function filterSection(mode) {
+      const secKerja = document.getElementById("section-kerja");
+      const secEdu = document.getElementById("section-pendidikan");
+
+      const btnAll = document.getElementById("filter-all");
+      const btnKerja = document.getElementById("filter-kerja");
+      const btnEdu = document.getElementById("filter-pendidikan");
+
+      const activeCls = "px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs transition";
+      const idleCls = "px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white font-bold text-xs transition";
+
+      btnAll.className = mode === "all" ? activeCls : idleCls;
+      btnKerja.className = mode === "kerja" ? activeCls : idleCls;
+      btnEdu.className = mode === "pendidikan" ? activeCls : idleCls;
+
+      secKerja.classList.toggle("hidden", mode === "pendidikan");
+      secEdu.classList.toggle("hidden", mode === "kerja");
+    }
+
+    loadExperiencePage();
+  </script>
+</body>
+</html>

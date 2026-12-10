@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin CMS Portofolio | Eric Aprieel Wedric</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+    .panel-card {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER ADMIN -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-lg bg-sky-400 text-slate-950 font-black text-xs flex items-center justify-center">CMS</span>
+        <div>
+          <h1 class="font-extrabold text-sm sm:text-base text-white leading-tight">Admin Portofolio</h1>
+          <p class="text-[11px] text-slate-400">Kelola Proyek, Pengalaman, Sertifikat, NIB & Profil</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="pengalaman.html" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold px-3 py-2 rounded-xl text-sky-300 transition hidden sm:inline-block">
+          Halaman Pengalaman ↗
+        </a>
+        <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold px-3 py-2 rounded-xl text-slate-200 transition">
+          ← Lihat Web
+        </a>
+        <button id="btn-logout" onclick="logoutAdmin()" class="hidden bg-rose-600 hover:bg-rose-500 text-xs font-bold px-3 py-2 rounded-xl text-white transition">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LAYAR LOGIN -->
+  <main id="login-screen" class="flex-1 flex items-center justify-center p-4">
+    <form onsubmit="handleLogin(event)" class="panel-card rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-sky-400/15 text-sky-400 mx-auto flex items-center justify-center text-xl mb-2">🔐</div>
+        <h2 class="text-lg font-extrabold text-white">Login Admin Portofolio</h2>
+        <p class="text-xs text-slate-400">Masuk untuk mengelola proyek, pengalaman, sertifikat & NIB.</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Username</label>
+          <input type="text" id="login-user" required autocomplete="username" placeholder="Masukkan username"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Password</label>
+          <div class="relative">
+            <input type="password" id="login-pass" required autocomplete="current-password" placeholder="Masukkan password"
+                   class="w-full px-3.5 py-2.5 pr-14 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+            <button type="button" onclick="togglePass()" id="btn-toggle-pass"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 hover:text-white">
+              Lihat
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" id="btn-login"
+              class="w-full py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-sm transition">
+        Masuk Dashboard
+      </button>
+    </form>
+  </main>
+
+  <!-- DASHBOARD ADMIN -->
+  <main id="admin-dashboard" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Navigasi Tab (6 Tab) -->
+    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+      <button onclick="switchTab('projects')" id="tab-btn-projects"
+              class="py-2.5 px-3 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs transition">
+        Proyek (<span id="prj-count">0</span>)
+      </button>
+      <button onclick="switchTab('experience')" id="tab-btn-experience"
+              class="py-2.5 px-3 rounded-xl text-slate-300 font-bold text-xs hover:bg-slate-800 transition">
+        Pengalaman (<span id="exp-count">0</span>)
+      </button>
+      <button onclick="switchTab('certificates')" id="tab-btn-certificates"
+              class="py-2.5 px-3 rounded-xl text-slate-300 font-bold text-xs hover:bg-slate-800 transition">
+        Sertifikat (<span id="cert-count">0</span>)
+      </button>
+      <button onclick="switchTab('nib')" id="tab-btn-nib"
+              class="py-2.5 px-3 rounded-xl text-slate-300 font-bold text-xs hover:bg-slate-800 transition">
+        NIB (<span id="nib-count">0</span>)
+      </button>
+      <button onclick="switchTab('profile')" id="tab-btn-profile"
+              class="py-2.5 px-3 rounded-xl text-slate-300 font-bold text-xs hover:bg-slate-800 transition">
+        Edit Profil
+      </button>
+      <button onclick="switchTab('messages')" id="tab-btn-messages"
+              class="py-2.5 px-3 rounded-xl text-slate-300 font-bold text-xs hover:bg-slate-800 transition">
+        Pesan (<span id="msg-count">0</span>)
+      </button>
+    </div>
+
+    <!-- TAB 1: KELOLA PROYEK -->
+    <section id="tab-projects" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-white">Daftar Proyek Portofolio</h2>
+        <button onclick="openProjectForm()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl transition">
+          + Tambah Proyek Baru
+        </button>
+      </div>
+      <div id="admin-projects-list" class="grid sm:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 2: KELOLA PENGALAMAN KERJA & PENDIDIKAN -->
+    <section id="tab-experience" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Pengalaman Kerja & Riwayat Pendidikan</h2>
+          <p class="text-xs text-slate-400">Otomatis tampil di halaman khusus pengalaman.html & ringkasan beranda.</p>
+        </div>
+        <button onclick="openExpForm()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl transition">
+          + Tambah Pengalaman
+        </button>
+      </div>
+      <div id="admin-exp-list" class="grid sm:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: KELOLA SERTIFIKAT -->
+    <section id="tab-certificates" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Pelatihan & Sertifikasi Resmi</h2>
+          <p class="text-xs text-slate-400">Lampirkan foto atau file PDF sertifikat agar bisa dilihat pengunjung di web.</p>
+        </div>
+        <button onclick="openCertForm('cert')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl transition">
+          + Tambah Sertifikat
+        </button>
+      </div>
+      <div id="admin-certs-list" class="grid sm:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 4: KELOLA LEGALITAS USAHA & NIB (BISA 1, 2, DST.) -->
+    <section id="tab-nib" class="hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Dokumen Legalitas Usaha & NIB</h2>
+          <p class="text-xs text-slate-400">Bisa menambahkan lebih dari satu NIB beserta lampiran PDF/foto untuk kotak Legalitas NIB di web.</p>
+        </div>
+        <button onclick="openCertForm('nib')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl transition shrink-0">
+          + Tambah NIB Baru
+        </button>
+      </div>
+      <div id="admin-nib-list" class="grid sm:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 5: EDIT PROFIL -->
+    <section id="tab-profile" class="hidden">
+      <form onsubmit="saveProfile(event)" class="panel-card p-6 rounded-2xl space-y-4 max-w-2xl">
+        <h2 class="text-lg font-extrabold text-white">Pengaturan Profil & Badge NIB Utama</h2>
+
+        <div class="flex items-center gap-4">
+          <div class="relative w-20 h-20 rounded-2xl overflow-hidden bg-slate-900 border border-slate-700 shrink-0">
+            <div id="profil-foto-loader" class="absolute inset-0 flex items-center justify-center bg-slate-800 animate-pulse">
+              <div class="w-6 h-6 rounded-full border-2 border-sky-400/25 border-t-sky-400 animate-spin"></div>
+            </div>
+            <img id="preview-profil-foto" src="" alt="Foto Profil"
+                 onload="this.classList.remove('opacity-0'); document.getElementById('profil-foto-loader').classList.add('hidden');"
+                 onerror="document.getElementById('profil-foto-loader').classList.add('hidden');"
+                 class="relative z-10 w-full h-full object-cover opacity-0 transition-opacity duration-300">
+          </div>
+          <div class="space-y-1.5 flex-1">
+            <label class="block text-xs font-bold text-slate-300">Ganti Foto Profil (Upload dari HP/Laptop)</label>
+            <input type="file" id="input-profil-file" accept="image/*" onchange="previewProfileFile(this)"
+                   class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-400 file:text-slate-950 hover:file:bg-sky-300">
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Nama Lengkap</label>
+            <input type="text" id="prof-nama" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Domisili / Lokasi</label>
+            <input type="text" id="prof-lokasi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Role / Headline Utama</label>
+          <input type="text" id="prof-role" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+        </div>
+
+        <div class="bg-amber-400/5 border border-amber-400/25 p-3.5 rounded-xl space-y-1.5">
+          <label class="block text-xs font-extrabold text-amber-300">Nomor Induk Berusaha (NIB) untuk Badge Profil & Footer</label>
+          <input type="text" id="prof-nib-list" placeholder="Contoh: 1234567890123 (pisahkan dengan koma jika lebih dari 1 NIB)"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white font-mono">
+          <p class="text-[11px] text-slate-400">Jika punya 2 NIB, pisahkan dengan tanda koma (misal: <span class="text-amber-300">1234567890123, 9876543210987</span>). Keduanya otomatis tampil sebagai badge di Profil & Footer.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Ringkasan Bio</label>
+          <textarea id="prof-bio" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></textarea>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">No. WhatsApp (628...)</label>
+            <input type="text" id="prof-wa" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Email</label>
+            <input type="email" id="prof-email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">URL LinkedIn</label>
+            <input type="url" id="prof-linkedin" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Link Download CV (Google Drive PDF)</label>
+            <input type="text" id="prof-cv" placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+          </div>
+        </div>
+
+        <button type="submit" id="btn-save-profil" class="px-6 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-sm transition">
+          Simpan Perubahan Profil
+        </button>
+      </form>
+    </section>
+
+    <!-- TAB 6: PESAN MASUK -->
+    <section id="tab-messages" class="hidden space-y-3">
+      <h2 class="text-lg font-extrabold text-white">Pesan dari Pengunjung Web</h2>
+      <div id="admin-messages-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL TAMBAH / EDIT PROYEK -->
+  <div id="project-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <form onsubmit="saveProject(event)" class="panel-card max-w-2xl w-full rounded-3xl p-6 max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 id="form-modal-title" class="text-lg font-extrabold text-white">Tambah Proyek Baru</h3>
+        <button type="button" onclick="closeProjectForm()" class="text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+
+      <input type="hidden" id="prj-id">
+
+      <div class="bg-slate-950/70 p-4 rounded-2xl border border-slate-800 space-y-3">
+        <label class="block text-xs font-extrabold text-sky-400">Foto Dokumentasi Proyek</label>
+        <div class="flex flex-col sm:flex-row gap-4 items-center">
+          <div class="relative w-full sm:w-40 h-28 rounded-xl overflow-hidden bg-slate-900 border border-slate-700 shrink-0">
+            <div id="prj-preview-loader" class="hidden absolute inset-0 flex items-center justify-center bg-slate-800 animate-pulse">
+              <div class="w-6 h-6 rounded-full border-2 border-sky-400/25 border-t-sky-400 animate-spin"></div>
+            </div>
+            <img id="prj-img-preview" src="" alt="Preview"
+                 onload="document.getElementById('prj-preview-loader').classList.add('hidden');"
+                 onerror="document.getElementById('prj-preview-loader').classList.add('hidden');"
+                 class="w-full h-full object-cover">
+          </div>
+          <div class="space-y-2 w-full">
+            <input type="file" id="prj-file-input" accept="image/*" onchange="previewProjectFile(this)"
+                   class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400">
+            <input type="text" id="prj-img-url" oninput="if(this.value) document.getElementById('prj-img-preview').src = this.value" placeholder="Atau tempel URL gambar..."
+                   class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Judul Proyek *</label>
+        <input type="text" id="prj-judul" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Kategori *</label>
+          <select id="prj-kategori" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+            <option value="Sistem & Web">Sistem & Web</option>
+            <option value="Desain & Video">Desain & Video</option>
+            <option value="Jaringan & IT">Jaringan & IT</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Periode *</label>
+          <select id="prj-periode" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+            <option value="Kerja">Kerja</option>
+            <option value="Kuliah">Kuliah</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Tahun *</label>
+          <input type="text" id="prj-tahun" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Status *</label>
+          <input type="text" id="prj-status" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Tools & Teknologi *</label>
+        <input type="text" id="prj-tools" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">1. Latar Belakang / Masalah *</label>
+        <textarea id="prj-masalah" rows="2" required class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">2. Solusi & Peran Anda *</label>
+        <textarea id="prj-solusi" rows="2" required class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">3. Hasil & Dampak *</label>
+        <textarea id="prj-dampak" rows="2" required class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Link Demo / Video YouTube / Google Drive (Opsional)</label>
+        <input type="text" id="prj-link" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+      </div>
+
+      <div class="pt-2 flex justify-end gap-3">
+        <button type="button" onclick="closeProjectForm()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-white">Batal</button>
+        <button type="submit" id="btn-save-prj" class="px-6 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs">
+          Simpan Proyek & Foto
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT PENGALAMAN KERJA & PENDIDIKAN -->
+  <div id="exp-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <form onsubmit="saveExperience(event)" class="panel-card max-w-lg w-full rounded-3xl p-6 max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 id="exp-form-title" class="text-lg font-extrabold text-white">Tambah Pengalaman / Pendidikan</h3>
+        <button type="button" onclick="closeExpForm()" class="text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+
+      <input type="hidden" id="exp-id">
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Tipe *</label>
+          <select id="exp-tipe" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+            <option value="Kerja">Kerja</option>
+            <option value="Pendidikan">Pendidikan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Periode *</label>
+          <input type="text" id="exp-periode" required placeholder="Contoh: Jan 2025 – Jan 2026"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Nama Instansi / Perusahaan / Kampus *</label>
+        <input type="text" id="exp-instansi" required placeholder="Contoh: Dinas Pariwisata Kab. Kutai Kartanegara"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Posisi / Jabatan / Program Studi *</label>
+        <input type="text" id="exp-posisi" required placeholder="Contoh: Staf Teknis Pengembangan Sistem"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Deskripsi Tugas / Pencapaian / Tugas Akhir *</label>
+        <textarea id="exp-deskripsi" rows="4" required placeholder="Jelaskan tanggung jawab utama, tools yang digunakan, atau judul tugas akhir..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white leading-relaxed"></textarea>
+      </div>
+
+      <div class="pt-2 flex justify-end gap-3">
+        <button type="button" onclick="closeExpForm()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-white">Batal</button>
+        <button type="submit" id="btn-save-exp" class="px-6 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs">
+          Simpan Pengalaman
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT SERTIFIKAT & DOKUMEN NIB (FOTO & PDF) -->
+  <div id="cert-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <form onsubmit="saveCertificate(event)" class="panel-card max-w-lg w-full rounded-3xl p-6 max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 id="cert-form-title" class="text-lg font-extrabold text-white">Tambah Sertifikat Baru</h3>
+        <button type="button" onclick="closeCertForm()" class="text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+
+      <input type="hidden" id="cert-id">
+      <input type="hidden" id="cert-mode" value="cert">
+
+      <div class="bg-slate-950/70 p-4 rounded-2xl border border-slate-800 space-y-3">
+        <label class="block text-xs font-extrabold text-emerald-400">Lampiran Dokumen (Foto JPG/PNG atau File PDF)</label>
+        <div class="flex flex-col sm:flex-row gap-4 items-center">
+          <div class="relative w-full sm:w-36 h-24 rounded-xl overflow-hidden bg-slate-900 border border-slate-700 shrink-0">
+            <div id="cert-preview-loader" class="hidden absolute inset-0 flex items-center justify-center bg-slate-800 animate-pulse">
+              <div class="w-5 h-5 rounded-full border-2 border-emerald-400/25 border-t-emerald-400 animate-spin"></div>
+            </div>
+            <img id="cert-img-preview" src="" alt="Preview Dokumen"
+                 onload="document.getElementById('cert-preview-loader').classList.add('hidden');"
+                 onerror="document.getElementById('cert-preview-loader').classList.add('hidden');"
+                 class="w-full h-full object-cover">
+          </div>
+          <div class="space-y-2 w-full">
+            <input type="file" id="cert-file-input" accept="image/*,application/pdf" onchange="previewCertFile(this)"
+                   class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400">
+            <p id="cert-file-info" class="text-[11px] text-emerald-400 font-semibold hidden"></p>
+            <input type="text" id="cert-img-url" oninput="if(this.value) document.getElementById('cert-img-preview').src = this.value" placeholder="Atau tempel URL gambar dokumen..."
+                   class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label id="cert-label-nama" class="block text-xs font-bold text-slate-300 mb-1">Nama Sertifikat / Kompetensi *</label>
+        <input type="text" id="cert-nama" required placeholder="Contoh: Operator Komputer Madya"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+      </div>
+
+      <div>
+        <label id="cert-label-penerbit" class="block text-xs font-bold text-slate-300 mb-1">Lembaga Penerbit *</label>
+        <input type="text" id="cert-penerbit" required placeholder="Contoh: LSP Informatika Indonesia (BNSP)"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Tahun Terbit *</label>
+          <input type="text" id="cert-tahun" required placeholder="2026"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+        </div>
+        <div>
+          <label id="cert-label-nomor" class="block text-xs font-bold text-slate-300 mb-1">Nomor Sertifikat / NIB</label>
+          <input type="text" id="cert-nomor" placeholder="No. Reg / Nomor NIB"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Link Verifikasi / File PDF Drive (Opsional)</label>
+        <input type="text" id="cert-link" placeholder="https://..."
+               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+      </div>
+
+      <div class="pt-2 flex justify-end gap-3">
+        <button type="button" onclick="closeCertForm()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-white">Batal</button>
+        <button type="submit" id="btn-save-cert" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">
+          Simpan Dokumen
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjUb819o-j01WvOQXyQTMJsyJyczYX_FexZPJogEQKousssqqv2PX5GI-y7Y9ijqAg/exec";
+
+    const BLANK_PRJ_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 200'><rect width='320' height='200' fill='%230f172a'/><text x='160' y='96' font-family='sans-serif' font-size='13' font-weight='bold' fill='%2364748b' text-anchor='middle'>Belum Ada Foto Proyek</text><text x='160' y='116' font-family='sans-serif' font-size='11' fill='%23475569' text-anchor='middle'>Pilih file gambar untuk upload</text></svg>";
+    const BLANK_CERT_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 200'><rect width='320' height='200' fill='%230f172a'/><text x='160' y='96' font-family='sans-serif' font-size='13' font-weight='bold' fill='%2364748b' text-anchor='middle'>Belum Ada Lampiran</text><text x='160' y='116' font-family='sans-serif' font-size='11' fill='%23475569' text-anchor='middle'>Pilih Foto atau PDF untuk upload</text></svg>";
+    const PDF_CERT_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 200'><rect width='320' height='200' fill='%23064e3b'/><text x='160' y='92' font-family='sans-serif' font-size='22' font-weight='bold' fill='%236ee7b7' text-anchor='middle'>DOKUMEN PDF</text><text x='160' y='118' font-family='sans-serif' font-size='11' fill='%23a7f3d0' text-anchor='middle'>Tersimpan di Google Drive</text></svg>";
+
+    let authUser = sessionStorage.getItem("porto_admin_user") || "";
+    let authPass = sessionStorage.getItem("porto_admin_pass") || "";
+    let stateProjects = [];
+    let stateExp = [];
+    let stateCerts = [];
+    let stateProfil = {};
+    let pendingProjectBase64 = "";
+    let pendingCertBase64 = "";
+    let pendingCertFileName = "";
+    let pendingProfileBase64 = "";
+
+    if (authUser && authPass) {
+      document.getElementById("login-user").value = authUser;
+      document.getElementById("login-pass").value = authPass;
+      loadAdminDashboard(true);
+    }
+
+    function togglePass() {
+      const inp = document.getElementById("login-pass");
+      const btn = document.getElementById("btn-toggle-pass");
+      inp.type = inp.type === "password" ? "text" : "password";
+      btn.textContent = inp.type === "password" ? "Lihat" : "Tutup";
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      authUser = document.getElementById("login-user").value.trim();
+      authPass = document.getElementById("login-pass").value.trim();
+      await loadAdminDashboard(true);
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem("porto_admin_user");
+      sessionStorage.removeItem("porto_admin_pass");
+      authUser = "";
+      authPass = "";
+      document.getElementById("admin-dashboard").classList.add("hidden");
+      document.getElementById("btn-logout").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+    }
+
+    function switchTab(tab) {
+      ["projects", "experience", "certificates", "nib", "profile", "messages"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`tab-btn-${t}`).className = t === tab
+          ? "py-2.5 px-3 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs transition"
+          : "py-2.5 px-3 rounded-xl text-slate-300 font-bold text-xs hover:bg-slate-800 transition";
+      });
+    }
+
+    async function loadAdminDashboard(isLogin = false) {
+      const btn = document.getElementById("btn-login");
+      if (isLogin) {
+        btn.disabled = true;
+        btn.textContent = "Memeriksa Akun...";
+      }
+
+      try {
+        const url = `${SCRIPT_URL}?action=admin_verify&user=${encodeURIComponent(authUser)}&pass=${encodeURIComponent(authPass)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.status === "unauthorized") {
+          alert(data.message || "Username atau Password salah!");
+          logoutAdmin();
+          return;
+        }
+
+        if (data.status === "success") {
+          sessionStorage.setItem("porto_admin_user", authUser);
+          sessionStorage.setItem("porto_admin_pass", authPass);
+          document.getElementById("login-screen").classList.add("hidden");
+          document.getElementById("admin-dashboard").classList.remove("hidden");
+          document.getElementById("btn-logout").classList.remove("hidden");
+
+          stateProjects = data.proyek || [];
+          stateExp = data.pengalaman || [];
+          stateCerts = data.sertifikat || [];
+          stateProfil = data.profil || {};
+
+          renderAdminProjects();
+          renderAdminExp();
+          renderAdminCerts();
+          renderAdminNibs();
+          fillProfileForm();
+          renderMessages(data.pesan || []);
+        }
+      } catch (err) {
+        alert("Gagal terhubung ke server: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk Dashboard";
+      }
+    }
+
+    function compressImageToBase64(file, maxWidth = 1100, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function previewProjectFile(input) {
+      if (!input.files || !input.files[0]) return;
+      pendingProjectBase64 = await compressImageToBase64(input.files[0]);
+      document.getElementById("prj-img-preview").src = pendingProjectBase64;
+    }
+
+    async function previewCertFile(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      pendingCertFileName = file.name;
+      const infoEl = document.getElementById("cert-file-info");
+
+      if (file.type === "application/pdf") {
+        if (file.size > 8 * 1024 * 1024) {
+          alert("Ukuran PDF maksimal 8 MB agar unggahan lancar.");
+          input.value = "";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          pendingCertBase64 = ev.target.result;
+          document.getElementById("cert-img-preview").src = PDF_CERT_SVG;
+          infoEl.textContent = "📄 PDF terpilih: " + file.name;
+          infoEl.classList.remove("hidden");
+        };
+        reader.readAsDataURL(file);
+      } else {
+        pendingCertBase64 = await compressImageToBase64(file, 1200, 0.85);
+        document.getElementById("cert-img-preview").src = pendingCertBase64;
+        infoEl.textContent = "🖼️ Foto terpilih: " + file.name;
+        infoEl.classList.remove("hidden");
+      }
+    }
+
+    async function previewProfileFile(input) {
+      if (!input.files || !input.files[0]) return;
+      pendingProfileBase64 = await compressImageToBase64(input.files[0], 700, 0.85);
+      const previewImg = document.getElementById("preview-profil-foto");
+      previewImg.src = pendingProfileBase64;
+      previewImg.classList.remove("opacity-0");
+      document.getElementById("profil-foto-loader").classList.add("hidden");
+    }
+
+    // ==================== KELOLA PROYEK ====================
+    function renderAdminProjects() {
+      document.getElementById("prj-count").textContent = stateProjects.length;
+      const list = document.getElementById("admin-projects-list");
+      list.innerHTML = stateProjects.map(p => {
+        const thumbHtml = p.gambarUrl
+          ? `<div class="absolute inset-0 flex items-center justify-center bg-slate-800 animate-pulse">
+               <div class="w-5 h-5 rounded-full border-2 border-sky-400/25 border-t-sky-400 animate-spin"></div>
+             </div>
+             <img src="${p.gambarUrl}" alt="${p.judul}"
+                  onload="this.classList.remove('opacity-0'); this.previousElementSibling.classList.add('hidden');"
+                  onerror="this.previousElementSibling.classList.add('hidden');"
+                  class="relative z-10 w-full h-full object-cover opacity-0 transition-opacity duration-300">`
+          : `<div class="w-full h-full flex items-center justify-center text-[10px] text-slate-500 text-center p-2">Tanpa Foto</div>`;
+
+        return `
+          <div class="panel-card rounded-2xl overflow-hidden flex flex-col justify-between">
+            <div class="flex gap-3.5 p-4">
+              <div class="relative w-24 h-24 rounded-xl overflow-hidden bg-slate-900 shrink-0">
+                ${thumbHtml}
+              </div>
+              <div class="min-w-0 space-y-1">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-sky-400/15 text-sky-300">${p.kategori} • ${p.periode}</span>
+                <h3 class="text-sm font-bold text-white line-clamp-2">${p.judul}</h3>
+                <p class="text-[11px] text-emerald-400 font-semibold">${p.status} (${p.tahun})</p>
+              </div>
+            </div>
+            <div class="px-4 py-3 bg-slate-950/50 border-t border-slate-800 flex justify-end gap-2">
+              <button onclick='openProjectForm(${JSON.stringify(p).replace(/'/g, "&#39;")})'
+                      class="px-3.5 py-1.5 rounded-lg bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 text-xs font-bold">
+                Edit & Foto
+              </button>
+              <button onclick="deleteProject('${p.id}', '${p.judul.replace(/'/g, "")}')"
+                      class="px-3.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition">
+                Hapus
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openProjectForm(item = null) {
+      pendingProjectBase64 = "";
+      document.getElementById("prj-file-input").value = "";
+      document.getElementById("form-modal-title").textContent = item ? "Edit Proyek & Dokumentasi" : "Tambah Proyek Baru";
+      document.getElementById("prj-id").value = item ? item.id : "";
+      document.getElementById("prj-judul").value = item ? item.judul : "";
+      document.getElementById("prj-kategori").value = item ? item.kategori : "Sistem & Web";
+      document.getElementById("prj-periode").value = item ? item.periode : "Kerja";
+      document.getElementById("prj-tahun").value = item ? item.tahun : new Date().getFullYear();
+      document.getElementById("prj-status").value = item ? item.status : "Aktif";
+      document.getElementById("prj-tools").value = item ? item.tools : "";
+      document.getElementById("prj-masalah").value = item ? item.masalah : "";
+      document.getElementById("prj-solusi").value = item ? item.solusi : "";
+      document.getElementById("prj-dampak").value = item ? item.dampak : "";
+      document.getElementById("prj-img-url").value = item ? item.gambarUrl : "";
+
+      const loader = document.getElementById("prj-preview-loader");
+      if (item && item.gambarUrl) {
+        loader.classList.remove("hidden");
+        document.getElementById("prj-img-preview").src = item.gambarUrl;
+      } else {
+        loader.classList.add("hidden");
+        document.getElementById("prj-img-preview").src = BLANK_PRJ_SVG;
+      }
+
+      document.getElementById("prj-link").value = (item && item.linkDemo !== "#") ? item.linkDemo : "";
+
+      const modal = document.getElementById("project-form-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeProjectForm() {
+      const modal = document.getElementById("project-form-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function saveProject(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btn-save-prj");
+      btn.disabled = true;
+      btn.textContent = pendingProjectBase64 ? "Mengunggah Foto & Menyimpan..." : "Menyimpan...";
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save_project",
+            user: authUser,
+            pass: authPass,
+            imageBase64: pendingProjectBase64,
+            project: {
+              id: document.getElementById("prj-id").value,
+              judul: document.getElementById("prj-judul").value.trim(),
+              kategori: document.getElementById("prj-kategori").value,
+              periode: document.getElementById("prj-periode").value,
+              tahun: document.getElementById("prj-tahun").value.trim(),
+              status: document.getElementById("prj-status").value.trim(),
+              tools: document.getElementById("prj-tools").value.trim(),
+              masalah: document.getElementById("prj-masalah").value.trim(),
+              solusi: document.getElementById("prj-solusi").value.trim(),
+              dampak: document.getElementById("prj-dampak").value.trim(),
+              gambarUrl: document.getElementById("prj-img-url").value.trim(),
+              linkDemo: document.getElementById("prj-link").value.trim() || "#"
+            }
+          })
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          closeProjectForm();
+          await loadAdminDashboard();
+        } else {
+          alert(result.message);
+        }
+      } catch (err) {
+        alert("Gagal menyimpan proyek: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Proyek & Foto";
+      }
+    }
+
+    async function deleteProject(id, judul) {
+      if (!confirm(`Hapus proyek "${judul}" dari portofolio?`)) return;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete_project", user: authUser, pass: authPass, id: id })
+        });
+        const result = await res.json();
+        if (result.status === "success") await loadAdminDashboard();
+        else alert(result.message);
+      } catch (err) {
+        alert("Gagal menghapus: " + err.message);
+      }
+    }
+
+    // ==================== KELOLA PENGALAMAN KERJA & PENDIDIKAN ====================
+    function renderAdminExp() {
+      document.getElementById("exp-count").textContent = stateExp.length;
+      const list = document.getElementById("admin-exp-list");
+      list.innerHTML = stateExp.map(item => {
+        const isEdu = String(item.tipe).toLowerCase() === "pendidikan";
+        const badgeCls = isEdu
+          ? "bg-emerald-400/15 text-emerald-300"
+          : "bg-sky-400/15 text-sky-300";
+
+        return `
+          <div class="panel-card rounded-2xl overflow-hidden flex flex-col justify-between">
+            <div class="p-4 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${badgeCls}">${item.tipe}</span>
+                <span class="text-[11px] font-semibold text-slate-400">${item.periode}</span>
+              </div>
+              <h3 class="text-sm font-bold text-white">${item.posisi}</h3>
+              <p class="text-xs font-semibold text-sky-400">${item.instansi}</p>
+              <p class="text-[11px] text-slate-400 line-clamp-2 pt-1">${item.deskripsi}</p>
+            </div>
+            <div class="px-4 py-3 bg-slate-950/50 border-t border-slate-800 flex justify-end gap-2">
+              <button onclick='openExpForm(${JSON.stringify(item).replace(/'/g, "&#39;")})'
+                      class="px-3.5 py-1.5 rounded-lg bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 text-xs font-bold">
+                Edit
+              </button>
+              <button onclick="deleteExperience('${item.id}', '${item.posisi.replace(/'/g, "")}')"
+                      class="px-3.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition">
+                Hapus
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openExpForm(item = null) {
+      document.getElementById("exp-form-title").textContent = item ? "Edit Pengalaman / Pendidikan" : "Tambah Pengalaman / Pendidikan";
+      document.getElementById("exp-id").value = item ? item.id : "";
+      document.getElementById("exp-tipe").value = item ? item.tipe : "Kerja";
+      document.getElementById("exp-periode").value = item ? item.periode : "";
+      document.getElementById("exp-instansi").value = item ? item.instansi : "";
+      document.getElementById("exp-posisi").value = item ? item.posisi : "";
+      document.getElementById("exp-deskripsi").value = item ? item.deskripsi : "";
+
+      const modal = document.getElementById("exp-form-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeExpForm() {
+      const modal = document.getElementById("exp-form-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function saveExperience(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btn-save-exp");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save_experience",
+            user: authUser,
+            pass: authPass,
+            experience: {
+              id: document.getElementById("exp-id").value,
+              tipe: document.getElementById("exp-tipe").value,
+              periode: document.getElementById("exp-periode").value.trim(),
+              instansi: document.getElementById("exp-instansi").value.trim(),
+              posisi: document.getElementById("exp-posisi").value.trim(),
+              deskripsi: document.getElementById("exp-deskripsi").value.trim()
+            }
+          })
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          closeExpForm();
+          await loadAdminDashboard();
+        } else {
+          alert(result.message);
+        }
+      } catch (err) {
+        alert("Gagal menyimpan pengalaman: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Pengalaman";
+      }
+    }
+
+    async function deleteExperience(id, posisi) {
+      if (!confirm(`Hapus riwayat "${posisi}"?`)) return;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete_experience", user: authUser, pass: authPass, id: id })
+        });
+        const result = await res.json();
+        if (result.status === "success") await loadAdminDashboard();
+        else alert(result.message);
+      } catch (err) {
+        alert("Gagal menghapus: " + err.message);
+      }
+    }
+
+    // ==================== KELOLA SERTIFIKAT & NIB ====================
+    function buildDocCardHtml(c, mode) {
+      const hasImg = Boolean(c.gambarUrl && c.gambarUrl.trim() !== "");
+      const hasPdf = Boolean(c.linkVerifikasi && c.linkVerifikasi !== "#");
+      const badgeColor = mode === "nib" ? "bg-amber-400/15 text-amber-300" : "bg-emerald-400/15 text-emerald-300";
+
+      let certThumbHtml = `<div class="w-full h-full flex items-center justify-center text-[10px] text-slate-500 text-center p-2">Belum Ada Lampiran</div>`;
+      if (hasImg) {
+        certThumbHtml = `<div class="absolute inset-0 flex items-center justify-center bg-slate-800 animate-pulse">
+             <div class="w-5 h-5 rounded-full border-2 border-emerald-400/25 border-t-emerald-400 animate-spin"></div>
+           </div>
+           <img src="${c.gambarUrl}" alt="${c.nama}"
+                onload="this.classList.remove('opacity-0'); this.previousElementSibling.classList.add('hidden');"
+                onerror="this.previousElementSibling.classList.add('hidden');"
+                class="relative z-10 w-full h-full object-cover opacity-0 transition-opacity duration-300">`;
+      } else if (hasPdf) {
+        certThumbHtml = `<div class="w-full h-full flex flex-col items-center justify-center bg-emerald-950/80 text-emerald-300 p-2">
+             <span class="text-xs font-extrabold">PDF</span>
+             <span class="text-[9px] text-emerald-400/80">Terlampir</span>
+           </div>`;
+      }
+
+      let statusBadge = `<span class="inline-block text-[10px] text-amber-400">Belum ada foto / PDF</span>`;
+      if (hasImg) statusBadge = `<span class="inline-block text-[10px] text-sky-400 font-semibold">✓ Foto dokumen terlampir</span>`;
+      else if (hasPdf) statusBadge = `<span class="inline-block text-[10px] text-emerald-400 font-semibold">✓ File PDF terlampir</span>`;
+
+      return `
+        <div class="panel-card rounded-2xl overflow-hidden flex flex-col justify-between">
+          <div class="flex gap-3.5 p-4">
+            <div class="relative w-24 h-20 rounded-xl overflow-hidden bg-slate-900 shrink-0">
+              ${certThumbHtml}
+            </div>
+            <div class="min-w-0 space-y-1">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${badgeColor}">Tahun ${c.tahun}</span>
+              <h3 class="text-sm font-bold text-white line-clamp-2">${c.nama}</h3>
+              <p class="text-[11px] text-slate-400">${c.penerbit}${c.nomor && c.nomor !== "-" ? " • No: " + c.nomor : ""}</p>
+              ${statusBadge}
+            </div>
+          </div>
+          <div class="px-4 py-3 bg-slate-950/50 border-t border-slate-800 flex justify-end gap-2">
+            <button onclick='openCertForm("${mode}", ${JSON.stringify(c).replace(/'/g, "&#39;")})'
+                    class="px-3.5 py-1.5 rounded-lg bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 text-xs font-bold">
+              Edit & Upload File
+            </button>
+            <button onclick="deleteCertificate('${c.id}', '${c.nama.replace(/'/g, "")}')"
+                    class="px-3.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition">
+              Hapus
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminCerts() {
+      const trainingOnly = stateCerts.filter(c => !String(c.penerbit || "").toUpperCase().startsWith("NIB"));
+      document.getElementById("cert-count").textContent = trainingOnly.length;
+      const list = document.getElementById("admin-certs-list");
+      list.innerHTML = trainingOnly.map(c => buildDocCardHtml(c, "cert")).join("");
+    }
+
+    function renderAdminNibs() {
+      const nibOnly = stateCerts.filter(c => String(c.penerbit || "").toUpperCase().startsWith("NIB"));
+      document.getElementById("nib-count").textContent = nibOnly.length;
+      const list = document.getElementById("admin-nib-list");
+      if (!nibOnly.length) {
+        list.innerHTML = `<div class="col-span-full panel-card p-6 rounded-2xl text-center text-xs text-slate-400">Belum ada dokumen NIB diunggah. Klik "+ Tambah NIB Baru" untuk mengunggah file PDF/foto NIB.</div>`;
+        return;
+      }
+      list.innerHTML = nibOnly.map(c => buildDocCardHtml(c, "nib")).join("");
+    }
+
+    function openCertForm(mode = "cert", item = null) {
+      pendingCertBase64 = "";
+      pendingCertFileName = "";
+      document.getElementById("cert-mode").value = mode;
+      document.getElementById("cert-file-input").value = "";
+      document.getElementById("cert-file-info").classList.add("hidden");
+
+      const isNib = mode === "nib";
+      document.getElementById("cert-form-title").textContent = item
+        ? (isNib ? "Edit Dokumen NIB" : "Edit Sertifikat")
+        : (isNib ? "Tambah Dokumen NIB Baru" : "Tambah Sertifikat Baru");
+
+      document.getElementById("cert-label-nama").textContent = isNib ? "Nama Usaha / Judul NIB *" : "Nama Sertifikat / Kompetensi *";
+      document.getElementById("cert-nama").placeholder = isNib ? "Contoh: NIB Jasa Pengembangan Sistem & Multimedia" : "Contoh: Operator Komputer Madya";
+
+      document.getElementById("cert-label-penerbit").textContent = isNib ? "Kategori / KBLI (Awali dengan kata NIB) *" : "Lembaga Penerbit *";
+      document.getElementById("cert-penerbit").placeholder = isNib ? "NIB - OSS Kementerian Investasi / BKPM" : "Contoh: LSP Informatika Indonesia (BNSP)";
+
+      document.getElementById("cert-id").value = item ? item.id : "";
+      document.getElementById("cert-nama").value = item ? item.nama : "";
+      document.getElementById("cert-penerbit").value = item ? item.penerbit : (isNib ? "NIB - OSS Kementerian Investasi / BKPM" : "");
+      document.getElementById("cert-tahun").value = item ? item.tahun : new Date().getFullYear();
+      document.getElementById("cert-nomor").value = (item && item.nomor !== "-") ? item.nomor : "";
+      document.getElementById("cert-img-url").value = item ? item.gambarUrl : "";
+
+      const loader = document.getElementById("cert-preview-loader");
+      if (item && item.gambarUrl) {
+        loader.classList.remove("hidden");
+        document.getElementById("cert-img-preview").src = item.gambarUrl;
+      } else if (item && item.linkVerifikasi && item.linkVerifikasi !== "#") {
+        loader.classList.add("hidden");
+        document.getElementById("cert-img-preview").src = PDF_CERT_SVG;
+      } else {
+        loader.classList.add("hidden");
+        document.getElementById("cert-img-preview").src = BLANK_CERT_SVG;
+      }
+
+      document.getElementById("cert-link").value = (item && item.linkVerifikasi !== "#") ? item.linkVerifikasi : "";
+
+      const modal = document.getElementById("cert-form-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCertForm() {
+      const modal = document.getElementById("cert-form-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function saveCertificate(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btn-save-cert");
+      btn.disabled = true;
+      btn.textContent = pendingCertBase64 ? "Mengunggah Dokumen..." : "Menyimpan...";
+
+      const mode = document.getElementById("cert-mode").value;
+      let penerbitVal = document.getElementById("cert-penerbit").value.trim();
+      if (mode === "nib" && !penerbitVal.toUpperCase().startsWith("NIB")) {
+        penerbitVal = "NIB - " + penerbitVal;
+      }
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save_certificate",
+            user: authUser,
+            pass: authPass,
+            fileBase64: pendingCertBase64,
+            fileName: pendingCertFileName,
+            certificate: {
+              id: document.getElementById("cert-id").value,
+              nama: document.getElementById("cert-nama").value.trim(),
+              penerbit: penerbitVal,
+              tahun: document.getElementById("cert-tahun").value.trim(),
+              nomor: document.getElementById("cert-nomor").value.trim() || "-",
+              gambarUrl: document.getElementById("cert-img-url").value.trim(),
+              linkVerifikasi: document.getElementById("cert-link").value.trim() || "#"
+            }
+          })
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          closeCertForm();
+          await loadAdminDashboard();
+        } else {
+          alert(result.message);
+        }
+      } catch (err) {
+        alert("Gagal menyimpan dokumen: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Dokumen";
+      }
+    }
+
+    async function deleteCertificate(id, nama) {
+      if (!confirm(`Hapus dokumen "${nama}"?`)) return;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete_certificate", user: authUser, pass: authPass, id: id })
+        });
+        const result = await res.json();
+        if (result.status === "success") await loadAdminDashboard();
+        else alert(result.message);
+      } catch (err) {
+        alert("Gagal menghapus dokumen: " + err.message);
+      }
+    }
+
+    // ==================== KELOLA PROFIL & PESAN ====================
+    function fillProfileForm() {
+      pendingProfileBase64 = "";
+      const previewImg = document.getElementById("preview-profil-foto");
+      const loader = document.getElementById("profil-foto-loader");
+
+      previewImg.classList.add("opacity-0");
+      if (stateProfil.Foto_URL) {
+        loader.classList.remove("hidden");
+        previewImg.src = stateProfil.Foto_URL;
+      } else {
+        loader.classList.add("hidden");
+        previewImg.src = "";
+      }
+
+      document.getElementById("prof-nama").value = stateProfil.Nama || "";
+      document.getElementById("prof-lokasi").value = stateProfil.Lokasi || "";
+      document.getElementById("prof-role").value = stateProfil.Role || "";
+      document.getElementById("prof-nib-list").value = stateProfil.NIB_List || "";
+      document.getElementById("prof-bio").value = stateProfil.Bio || "";
+      document.getElementById("prof-wa").value = stateProfil.No_WA || "";
+      document.getElementById("prof-email").value = stateProfil.Email || "";
+      document.getElementById("prof-linkedin").value = stateProfil.LinkedIn || "";
+      document.getElementById("prof-cv").value = stateProfil.Link_CV && stateProfil.Link_CV !== "#" ? stateProfil.Link_CV : "";
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btn-save-profil");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan Profil...";
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save_profil",
+            user: authUser,
+            pass: authPass,
+            fotoBase64: pendingProfileBase64,
+            profil: {
+              Nama: document.getElementById("prof-nama").value.trim(),
+              Lokasi: document.getElementById("prof-lokasi").value.trim(),
+              Role: document.getElementById("prof-role").value.trim(),
+              NIB_List: document.getElementById("prof-nib-list").value.trim(),
+              Bio: document.getElementById("prof-bio").value.trim(),
+              No_WA: document.getElementById("prof-wa").value.trim(),
+              Email: document.getElementById("prof-email").value.trim(),
+              LinkedIn: document.getElementById("prof-linkedin").value.trim(),
+              Link_CV: document.getElementById("prof-cv").value.trim() || "#"
+            }
+          })
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          alert("✅ Profil & NIB berhasil diperbarui!");
+          await loadAdminDashboard();
+        } else {
+          alert(result.message);
+        }
+      } catch (err) {
+        alert("Gagal menyimpan profil: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Perubahan Profil";
+      }
+    }
+
+    function renderMessages(list) {
+      document.getElementById("msg-count").textContent = list.length;
+      const box = document.getElementById("admin-messages-list");
+      if (list.length === 0) {
+        box.innerHTML = `<div class="panel-card p-6 rounded-2xl text-center text-xs text-slate-400">Belum ada pesan masuk.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(m => `
+        <div class="panel-card p-4 rounded-2xl space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="font-bold text-white">${m.nama}</span>
+            <span class="text-slate-400">${m.waktu}</span>
+          </div>
+          <p class="text-xs text-sky-400 font-semibold">${m.kontak}</p>
+          <p class="text-xs text-slate-300 pt-1 leading-relaxed">${m.isi}</p>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
