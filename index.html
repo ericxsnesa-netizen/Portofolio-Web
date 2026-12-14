@@ -732,7 +732,7 @@
         });
         const data = await res.json();
         if (data.status === "success") {
-          feedback.textContent = "✅ Pesan berhasil dikirim!";
+          feedback.textContent = "Pesan berhasil dikirim!";
           feedback.className = "text-xs text-center text-emerald-400 font-bold";
           document.getElementById("contact-form").reset();
         } else throw new Error(data.message);
